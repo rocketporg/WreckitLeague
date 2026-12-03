@@ -1,7 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS.Systems;
 using MonoGame.Extended.Tilemaps;
-using nkast.Aether.Physics2D.Common;
 using nkast.Aether.Physics2D.Dynamics;
 using System;
 using WreckitLeague.Core.Physics;
@@ -25,7 +24,7 @@ internal class MapInitialisationSystem(MapService mapService, PhysicsService phy
     public void Initialize(World world)
     {
         // JUST TESTING!
-        mapService.LoadMap("Maps/Test/test-tilemap");
+        mapService.LoadMap("Maps/Test/test-tilemap-1");
 
         // Define the four boundary edges of the map.
         AddMapEdges();
@@ -107,15 +106,28 @@ internal class MapInitialisationSystem(MapService mapService, PhysicsService phy
     /// <param name="collidesWith">The collision categories with which the object can collide.</param>
     private void AddPhysicsPolygonCollisionObject(TilemapPolygonObject polygon, Category collisionCategory, Category collidesWith)
     {
-        var body = physicsService.CreateBody(BodyType.Static);
+        // Get the position of the polygon in world coordinates, and then iterate through its points
+        // to create edges between each pair of consecutive points, wrapping around to the first point
+        // at the end. Each edge is converted to physics sim units and a fixture is created for it with
+        // the specified collision category and collidesWith settings.
+        var position = polygon.Position;
 
-        var fixture = body.CreatePolygon(
-            vertices: GetTilemapObjectPolygonVertices(polygon),
-            density: 0.25f);
+        for (var i = 0; i < polygon.Points.Length; i++)
+        {
+            var startPoint = position + polygon.Points[i];
+            var endPoint = position + polygon.Points[(i + 1) % polygon.Points.Length];
+            var startSimUnits = physicsService.ToSimUnits(startPoint);
+            var endSimUnits = physicsService.ToSimUnits(endPoint);
 
-        fixture.Tag = new MapObjectPhysicsBodyTag();
-        fixture.CollisionCategories = collisionCategory;
-        fixture.CollidesWith = collidesWith;
+            // We're creating an edge fixture instead of a polygon fixture because the polygon may not be
+            // convex, and edge fixtures are more flexible for arbitrary shapes, so this is ok for our use case.
+            var fixture = physicsService.CreateEdgeWithFixture(startSimUnits, endSimUnits);
+
+            // Set the fixture's tag and collision settings.
+            fixture.Tag = new MapObjectPhysicsBodyTag();
+            fixture.CollisionCategories = collisionCategory;
+            fixture.CollidesWith = collidesWith;
+        }
     }
 
     /// <summary>
@@ -141,23 +153,5 @@ internal class MapInitialisationSystem(MapService mapService, PhysicsService phy
         fixture.Tag = new MapObjectPhysicsBodyTag();
         fixture.CollisionCategories = collisionCategory;
         fixture.CollidesWith = collidesWith;
-    }
-
-    /// <summary>
-    /// Gets the polygon vertices for a tilemap polygon object.
-    /// </summary>
-    /// <param name="polygonObject">The tilemap polygon object.</param>
-    /// <returns>The polygon vertices in simulation units.</returns>
-    private Vertices GetTilemapObjectPolygonVertices(TilemapPolygonObject polygonObject)
-    {
-        var vertices = new Vertices(polygonObject.Points.Length / 2);
-
-        for (var i = 0; i < polygonObject.Points.Length; i += 2)
-        {
-            var vertex = polygonObject.Points[i];
-            vertices.Add(physicsService.ToSimUnits(vertex));
-        }
-
-        return vertices;
     }
 }

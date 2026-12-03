@@ -58,17 +58,15 @@ internal class PhysicsService : IDisposable, IGameService
     /// </summary>
     /// <param name="start">The starting point of the edge.</param>
     /// <param name="end">The ending point of the edge.</param>
-    /// <returns>The created edge body.</returns>
-    public Body CreateEdgeWithFixture(Vector2 start, Vector2 end)
+    /// <returns>The created edge fixture.</returns>
+    public Fixture CreateEdgeWithFixture(Vector2 start, Vector2 end)
     {
         // Create a static body for the edge.
         var body = _world.CreateEdge(start, end);
         var shape = new EdgeShape(start, end);
 
         // Add the shape (edge fixture in this case).
-        body.CreateFixture(shape);
-
-        return body;
+        return body.CreateFixture(shape);
     }
 
     /// <summary>

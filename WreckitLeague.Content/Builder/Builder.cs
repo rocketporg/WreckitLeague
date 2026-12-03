@@ -51,7 +51,7 @@ public class Builder : ContentBuilder
         var tiledMapImporter = new TiledTilemapImporter();
         var tiledMapProcessor = new TilemapProcessor();
 
-        contentCollection.Include("Maps/Test/test-tilemap.tmx", tiledMapImporter, tiledMapProcessor);
+        contentCollection.Include<WildcardRule>("Maps/Test/*.tmx", tiledMapImporter, tiledMapProcessor);
 
         // Include the vehicle textures
         contentCollection.Include("Vehicles/vehicle-textures.png");
@@ -64,8 +64,7 @@ public class Builder : ContentBuilder
 
         var jsonContentImporter = new JsonContentImporter();
         var jsonContentProcessor = new JsonContentProcessor
-        {
-            //ContentType = "WreckitLeague.ContentReaders.Vehicles.VehicleConfigurationsReader, WreckitLeague.ContentReaders"
+        {            
             ContentType = $"{typeof(VehicleConfigurationsReader).FullName}, {typeof(VehicleConfigurationsReader).Assembly.FullName}"
         };
 
