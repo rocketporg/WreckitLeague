@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="WreckitLeague.Content/WreckitLeague.Content.csproj" />
+  <Project Path="WreckitLeague.ContentReaders/WreckitLeague.ContentReaders.csproj" />
+  <Project Path="WreckitLeague.Core/WreckitLeague.Core.csproj" />
+  <Project Path="WreckitLeague.DesktopGL/WreckitLeague.DesktopGL.csproj" />
+  <Project Path="WreckitLeague.WindowsDX12/WreckitLeague.WindowsDX12.csproj" />
+</Solution>
