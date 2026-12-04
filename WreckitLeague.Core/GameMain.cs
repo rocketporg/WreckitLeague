@@ -197,7 +197,9 @@ public class GameMain : Game
         // above).
         services.AddSingleton<SpriteBatch>();
 
-        // Add the Monogame Extended screen manager too.
+        // Add the Monogame Extended screen manager too, as we'll be using it to manage
+        // our game screens and transitions, thus we need to register it as a service so
+        // we can inject it into other classes.
         services.AddSingleton(_screenManager);
 
         // We'll add our custom render target service so we can use our virtual
@@ -274,11 +276,11 @@ public class GameMain : Game
     /// </summary>
     protected override void LoadContent()
     {
-        // Load the first screen (the gameplay screen) and show it. The screen manager will
-        // then take care of everything else, including updating and drawing the screen. The
-        // screen manager will also deal with changing screens, so we can just focus on loading
-        // the first screen here and not worry about the rest of the game flow.
-        var startingScreen = _serviceProvider.GetRequiredService<MapTestScreen>();
+        // Load the first screen and show it. The screen manager will then take care of everything
+        // else, including updating and drawing the screen. The screen manager will also deal with
+        // changing screens, so we can just focus on loading the first screen here and not worry
+        // about the rest of the game flow.
+        var startingScreen = _serviceProvider.GetRequiredService<LevelChangeTestScreen>();
         _screenManager.ShowScreen(startingScreen);
 
         base.LoadContent();

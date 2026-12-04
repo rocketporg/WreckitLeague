@@ -3,6 +3,7 @@ using MonoGame.Extended.ECS.Systems;
 using MonoGame.Extended.Tilemaps;
 using nkast.Aether.Physics2D.Dynamics;
 using System;
+using WreckitLeague.Core.Levels;
 using WreckitLeague.Core.Physics;
 using World = MonoGame.Extended.ECS.World;
 
@@ -13,7 +14,10 @@ namespace WreckitLeague.Core.Map;
 /// it. Note that this system is only intended to be used once per screen, and should be disposed of after use. It
 /// should not contain any draw or update logic, that should be handled by other systems.
 /// </summary>
-internal class MapInitialisationSystem(MapService mapService, PhysicsService physicsService) : ISystem
+internal class MapInitialisationSystem(
+    LevelService levelService,
+    MapService mapService,
+    PhysicsService physicsService) : ISystem
 {
     /// <inheritdoc />
     public void Dispose() { }
@@ -23,8 +27,8 @@ internal class MapInitialisationSystem(MapService mapService, PhysicsService phy
     /// </summary>
     public void Initialize(World world)
     {
-        // JUST TESTING!
-        mapService.LoadMap("Maps/Test/test-tilemap-1");
+        // Load the map from the current level's map file path.
+        mapService.LoadMap(levelService.CurrentLevelMapContentPath);
 
         // Define the four boundary edges of the map.
         AddMapEdges();
