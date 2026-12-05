@@ -41,19 +41,19 @@ public class Builder : ContentBuilder
     {
         var contentCollection = new ContentCollection();
 
-        // Include the tilesets
+        // Include the tilesets.
         var tilesetImporter = new TilemapTilesetImporter();
         var tilesetProcessor = new TilemapTilesetProcessor();
 
         contentCollection.Include("Maps/Test/test-tileset.tsx", tilesetImporter, tilesetProcessor);
 
-        // Include the tilemaps
+        // Include the tilemaps.
         var tiledMapImporter = new TiledTilemapImporter();
         var tiledMapProcessor = new TilemapProcessor();
 
         contentCollection.Include<WildcardRule>("Maps/Test/*.tmx", tiledMapImporter, tiledMapProcessor);
 
-        // Include the vehicle textures
+        // Include the vehicle textures.
         contentCollection.Include("Vehicles/vehicle-textures.png");
 
         // Include all vehicle assets in the content build.
@@ -68,7 +68,10 @@ public class Builder : ContentBuilder
             ContentType = $"{typeof(VehicleConfigurationsReader).FullName}, {typeof(VehicleConfigurationsReader).Assembly.FullName}"
         };
 
-        contentCollection.Include("Vehicles/vehicle-configurations.json", jsonContentImporter, jsonContentProcessor);        
+        contentCollection.Include("Vehicles/vehicle-configurations.json", jsonContentImporter, jsonContentProcessor);
+
+        // Include the box obstacle textures.
+        contentCollection.Include("Obstacles/box.png");
 
         return contentCollection;
     }

@@ -8,6 +8,7 @@
     <ApplicationIcon>../WreckitLeague.Core/Assets/Icon.ico</ApplicationIcon>
     <AssemblyName>WreckitLeague</AssemblyName>
     <MonoGamePlatform>DesktopGL</MonoGamePlatform>
+    <DisableFastUpToDateCheck>true</DisableFastUpToDateCheck>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\WreckitLeague.Core\WreckitLeague.Core.csproj" />
