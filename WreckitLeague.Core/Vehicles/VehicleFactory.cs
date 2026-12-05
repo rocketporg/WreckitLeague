@@ -21,25 +21,12 @@ using WreckitLeague.Core.Vehicles.Steering;
 namespace WreckitLeague.Core.Vehicles;
 
 /// <summary>
-/// Creates and configures vehicle entities with components, sprites, and physics bodies.
+/// Creates and configures vehicle entities.
 /// </summary>
-internal class VehicleFactory : IFactory
+/// <param name="contentManager">Provides access to vehicle configurations and sprite assets.</param>
+/// <param name="physicsService">Creates and manages the vehicle's physics body.</param>
+internal class VehicleFactory(ContentManager contentManager, PhysicsService physicsService) : IFactory
 {
-    private readonly ContentManager _contentManager;
-    private readonly Texture2DAtlas _spriteAtlas;
-    private readonly VehicleConfigurations _vehicleConfigurations;
-    private readonly PhysicsService _physicsService;
-
-    public VehicleFactory(ContentManager contentManager, PhysicsService physicsService)
-    {
-        _contentManager = contentManager;
-        _physicsService = physicsService;
-
-        // Load the vehicle properties file and the texture atlas
-        _vehicleConfigurations = _contentManager.Load<VehicleConfigurations>("Vehicles/vehicle-configurations");
-        _spriteAtlas = _contentManager.Load<Texture2DAtlas>("Vehicles/vehicle-atlas");
-    }
-
     /// <summary>
     /// Creates a configured vehicle entity at the specified position.
     /// </summary>
@@ -49,22 +36,72 @@ internal class VehicleFactory : IFactory
     /// <returns>The configured vehicle entity.</returns>
     public Entity Create(Entity entity, Vector2 position, VehicleType vehicleType)
     {
-        // Attach the necessary components to the entity, add them in alphabetical
-        // order to make it easier to find them later.
+        // Load the vehicle properties file and the texture atlas
+        var _vehicleConfigurations = contentManager.Load<VehicleConfigurations>("Vehicles/vehicle-configurations");
+        var _spriteAtlas = contentManager.Load<Texture2DAtlas>("Vehicles/vehicle-atlas");
+
+        // Attach the angular drag component, which allows the vehicle to experience drag/friction
+        // forces in rotational motion. Works with the angular drag system to apply forces to the
+        // vehicle's rigid body. Without this component and related systems, the vehicle wouldn't
+        // be able to turn or rotate properly when steering or drifting.
         entity.Attach(new AngularDragComponent());
+
+        // Attach the brake component, which works with the braking system to
+        // allow the vehicle to slow down and stop. Also works with the handbrake
+        // system to allow the vehicle to perform a handbrake turn.
         entity.Attach(new BrakeComponent());
+
+        // The drift component works with the drifting system to allow the vehicle to
+        // drift around corners and perform drifting maneuvers. 
         entity.Attach(new DriftComponent());
+
+        // The driver input component works with the input system to allow the player
+        // to control the vehicle using keyboard, mouse, or gamepad input.
         entity.Attach(new DriverInputComponent());
+
+        // Attach the engine component, which works with the engine system to allow
+        // the vehicle to have power and propulsion.
         entity.Attach(new EngineComponent());
+
+        // Attach the entity state component, which allows the vehicle to have a
+        // state machine (e.g., idle, alive, dead, dying etc.) to help manage
+        // its behavior.
         entity.Attach(new EntityStateComponent());
+
+        // We need to add the jump component to work with the jump system
+        // to allow the vehicle to jump.
         entity.Attach(new JumpComponent());
+
+        // Attach the linear drag component, which allows the vehicle to experience
+        // drag/friction forces in straight line motion. Works with the linear drag
+        // system to apply forces to the vehicle's rigid body.
         entity.Attach(new LinearDragComponent());
+
+        // Attach the ramp collision component, which allows the vehicle to
+        // interact with ramps in the game world.
         entity.Attach(new RampCollisionComponent());
+
+        // Attach the reverse component, which works with the reversing system
+        // to allow the vehicle to move in reverse.
         entity.Attach(new ReverseComponent());
+
+        // Attach the rigid body component, which allows the vehicle to interact with
+        // the physics system and respond to forces and collisions.
         entity.Attach(new RigidBodyComponent());
+
+        // Add the sprite and sprite shadow components, which allow the vehicle to be rendered
+        // and display a shadow in the game world. The sprite component is used to render the
+        // vehicle's texture.
         entity.Attach(new SpriteComponent());
         entity.Attach(new SpriteShadowComponent());
+
+        // Attach the steering component, which allows the vehicle to turn and steer. Works
+        // with the steering system to apply forces to the vehicle's rigid body.
         entity.Attach(new SteeringComponent());
+
+        // Attach the transform component, which allows the vehicle to have a position, rotation
+        // and scale in the game world. This is used to track position mainly, and for rendering
+        // the sprite and sprite shadow components.
         entity.Attach(new Transform2());
 
         // Get the properties for the specified vehicle.
@@ -127,13 +164,13 @@ internal class VehicleFactory : IFactory
         steeringComponent.TurnSpeed = vehicleConfiguration.TurnSpeed;
 
         // Create the physics body for this vehicle.
-        var body = _physicsService.CreateBody(_physicsService.ToSimUnits(position), 0, BodyType.Dynamic);
+        var body = physicsService.CreateBody(physicsService.ToSimUnits(position), 0, BodyType.Dynamic);
         body.Mass = vehicleConfiguration.Mass;
         body.Rotation = MathHelper.ToRadians(270);
 
         var fixture = body.CreateRectangle(
-            width: _physicsService.ToSimUnits(spriteComponent.Sprite.Size.X),
-            height: _physicsService.ToSimUnits(spriteComponent.Sprite.Size.Y),
+            width: physicsService.ToSimUnits(spriteComponent.Sprite.Size.X),
+            height: physicsService.ToSimUnits(spriteComponent.Sprite.Size.Y),
             density: vehicleConfiguration.Density,
             offset: Vector2.Zero);
 
