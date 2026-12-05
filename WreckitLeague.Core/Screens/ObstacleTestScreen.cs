@@ -7,7 +7,7 @@ using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Levels;
 using WreckitLeague.Core.Map;
 using WreckitLeague.Core.Map.GroundLevel;
-using WreckitLeague.Core.Map.Jumps;
+using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Map.Obstacles;
 using WreckitLeague.Core.Physics;
 using WreckitLeague.Core.Player;

@@ -9,10 +9,11 @@ using nkast.Aether.Physics2D.Dynamics.Contacts;
 using System;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Map.Collisions;
-using WreckitLeague.Core.Map.Jumps;
+using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Physics;
 using WreckitLeague.Core.Shared;
 using WreckitLeague.Core.Sprites;
+using WreckitLeague.Core.Vehicles.Jumping;
 
 namespace WreckitLeague.Core.Map.Obstacles;
 

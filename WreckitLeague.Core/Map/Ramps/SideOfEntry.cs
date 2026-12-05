@@ -1,4 +1,4 @@
-﻿namespace WreckitLeague.Core.Map.Jumps;
+﻿namespace WreckitLeague.Core.Map.Ramps;
 
 internal enum SideOfEntry 
 { 

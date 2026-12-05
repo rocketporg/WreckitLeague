@@ -2,6 +2,7 @@
 using WreckitLeague.Core.Vehicles.Braking;
 using WreckitLeague.Core.Vehicles.Drag;
 using WreckitLeague.Core.Vehicles.Engine;
+using WreckitLeague.Core.Vehicles.Jumping;
 using WreckitLeague.Core.Vehicles.Reversing;
 using WreckitLeague.Core.Vehicles.Steering;
 
@@ -19,7 +20,8 @@ internal class VehicleSystemCollection : ECSSystemCollection
         EngineSystem engineSystem,
         LinearDragSystem linearDragSystem,
         ReverseSystem reverseSystem,
-        SteeringSystem steeringSystem)
+        SteeringSystem steeringSystem,
+        JumpSystem jumpSystem)
     {
         // Add all the vehicle systems... note the order matters, we MUST add the movement before the drift system!
         AddSystems(
@@ -28,6 +30,7 @@ internal class VehicleSystemCollection : ECSSystemCollection
             driftSystem,
             reverseSystem,
             linearDragSystem,
-            steeringSystem);
+            steeringSystem,
+            jumpSystem);
     }
 }

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Xna.Framework;
 
-namespace WreckitLeague.Core.Map.Jumps;
+namespace WreckitLeague.Core.Map.Ramps;
 
 internal class RampCollisionComponent
 {    

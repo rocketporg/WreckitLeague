@@ -1,6 +1,6 @@
 ﻿using MonoGame.Extended;
 
-namespace WreckitLeague.Core.Map.Jumps;
+namespace WreckitLeague.Core.Map.Ramps;
 
 internal class Ramp
 {

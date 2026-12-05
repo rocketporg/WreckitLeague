@@ -8,13 +8,14 @@ using System.Linq;
 using WreckitLeague.ContentReaders.Vehicles;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Map.Collisions;
-using WreckitLeague.Core.Map.Jumps;
+using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Physics;
 using WreckitLeague.Core.Shared;
 using WreckitLeague.Core.Sprites;
 using WreckitLeague.Core.Vehicles.Braking;
 using WreckitLeague.Core.Vehicles.Drag;
 using WreckitLeague.Core.Vehicles.Engine;
+using WreckitLeague.Core.Vehicles.Jumping;
 using WreckitLeague.Core.Vehicles.Reversing;
 using WreckitLeague.Core.Vehicles.Steering;
 

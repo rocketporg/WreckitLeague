@@ -8,10 +8,11 @@ using nkast.Aether.Physics2D.Dynamics;
 using nkast.Aether.Physics2D.Dynamics.Contacts;
 using System;
 using WreckitLeague.Core.Map.Collisions;
+using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Physics;
-using WreckitLeague.Core.Sprites;
+using WreckitLeague.Core.Vehicles.Jumping;
 
-namespace WreckitLeague.Core.Map.Jumps;
+namespace WreckitLeague.Core.Map.Ramps;
 
 /// <summary>
 /// Update system for ramps and jumping off them. This system is responsible for creating 
@@ -33,14 +34,11 @@ namespace WreckitLeague.Core.Map.Jumps;
 internal class RampUpdateSystem(MapService mapService, PhysicsService physicsService) : EntityUpdateSystem(Aspect.All(
     typeof(RampCollisionComponent)))
 {
-    private const float JumpGravityStrength = 1.6f;
     private const float RampSteepnessFactor = 0.085f;
-    private const float ShadowPixelOffset = 30f;
 
     private bool _clearedRampStates;
     private ComponentMapper<JumpComponent> _jumpMapper = default!;
     private ComponentMapper<RampCollisionComponent> _rampCollisionMapper = default!;
-    private ComponentMapper<SpriteShadowComponent> _spriteShadowMapper = default!;
     private ComponentMapper<Transform2> _transformMapper = default!;
 
     public override void Initialize(IComponentMapperService mapperService)
@@ -48,7 +46,6 @@ internal class RampUpdateSystem(MapService mapService, PhysicsService physicsSer
         // Get component mappers
         _jumpMapper = mapperService.GetMapper<JumpComponent>();
         _rampCollisionMapper = mapperService.GetMapper<RampCollisionComponent>();
-        _spriteShadowMapper = mapperService.GetMapper<SpriteShadowComponent>();
         _transformMapper = mapperService.GetMapper<Transform2>();
 
         // Subscribe to the ContactManager PreSolve once for this system so we can
@@ -83,14 +80,10 @@ internal class RampUpdateSystem(MapService mapService, PhysicsService physicsSer
             _clearedRampStates = true;
         }
 
-        var deltaTime = gameTime.GetElapsedSeconds();
-
         foreach (var entityId in ActiveEntities)
         {
-            // Get components.
-            var jumpComponent = _jumpMapper.Get(entityId);
+            // Get components.            
             var rampCollisionComponent = _rampCollisionMapper.Get(entityId);
-            var spriteShadowComponent = _spriteShadowMapper.Get(entityId);
             var transformComponent = _transformMapper.Get(entityId);
 
             // If this entity is on a ramp...
@@ -112,23 +105,6 @@ internal class RampUpdateSystem(MapService mapService, PhysicsService physicsSer
                 // gives the impression of the vehicle getting bigger the higher up
                 // on the ramp it gets...
                 transformComponent.Scale = new Vector2(1 + (rampDepthAtCurrentPosition * RampSteepnessFactor));
-            }
-
-            // If the entity is currently jumping...
-            if (jumpComponent.HeightOffTheGround > 0)
-            {
-                // We gradually bring them back down to earth...
-                jumpComponent.HeightOffTheGround -= JumpGravityStrength * deltaTime;
-
-                // Reset to 0 if we've landed...
-                if (jumpComponent.HeightOffTheGround < 0)
-                    jumpComponent.HeightOffTheGround = 0;
-
-                // Scale the entity during the jump and set the shadow offset. This gives
-                // the impression of the vehicle getting bigger as it jumps higher, and the
-                // shadow further away from the vehicle as it gets higher.
-                transformComponent.Scale = new Vector2(1 + jumpComponent.HeightOffTheGround);
-                spriteShadowComponent.Offset = new Vector2(jumpComponent.HeightOffTheGround, jumpComponent.HeightOffTheGround) * ShadowPixelOffset;
             }
         }
     }

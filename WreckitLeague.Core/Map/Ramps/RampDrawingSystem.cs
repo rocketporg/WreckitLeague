@@ -1,7 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
 using MonoGame.Extended.ECS.Systems;
 
-namespace WreckitLeague.Core.Map.Jumps;
+namespace WreckitLeague.Core.Map.Ramps;
 
 /// <summary>
 /// ECS system that draws the jump ramp tile layer of the current map and keeps
