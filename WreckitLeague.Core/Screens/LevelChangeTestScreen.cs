@@ -6,6 +6,7 @@ using MonoGame.Extended.Screens;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Levels;
 using WreckitLeague.Core.Map;
+using WreckitLeague.Core.Map.GroundLevel;
 using WreckitLeague.Core.Physics;
 using WreckitLeague.Core.Player;
 using WreckitLeague.Core.Shared;
@@ -111,22 +112,7 @@ internal class LevelChangeTestScreen(
         // Update the world, this will run all the systems in the world which
         // will update the game state and do all the drawing.
         _world?.Update(gameTime);
-
-        // Check to see if the pause button was pressed, if it was we
-        // show the pause screen (which will pause the game until it's closed)
-        var keyboardState = KeyboardExtended.GetState();
-
-        //if (keyboardState.WasKeyPressed(Keys.Space))
-        //{
-        //    // When the game is paused, we still draw the gameplay screen
-        //    // but we don't update anything (i.e. paused ;-)
-        //    DrawWhenInactive = true;
-        //    UpdateWhenInactive = false;
-
-        //    // Now show the pause screen...
-        //    screenManager.ShowScreen(_pauseScreen);
-        //}
-
+        
         // Check to see if we've completed the level, we want to show the level completion
         // screen if we've completed it, but we also want to keep the gameplay screen active
         // so we can still see the world and any celebrations going on in the background ;-)

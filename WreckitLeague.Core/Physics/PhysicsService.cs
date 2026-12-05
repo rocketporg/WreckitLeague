@@ -15,19 +15,20 @@ namespace WreckitLeague.Core.Physics;
 /// </summary>
 internal class PhysicsService : IDisposable, IGameService
 {
+    /// <summary>The underlying physics world that owns all bodies and contact state.</summary>
+    public World World;
+
     /// <summary>Number of display (pixel) units per one simulation unit.</summary>
     private float _displayUnitsToSimUnitsRatio = 100f;
 
     /// <summary>
     /// Number of simulation units per one display (pixel) unit; the 
-    /// inverse of <see cref="_displayUnitsToSimUnitsRatio"/>.</summary>
+    /// inverse of <see cref="_displayUnitsToSimUnitsRatio"/>.
+    /// </summary>
     private float _simUnitsToDisplayUnitsRatio = 1 / 100f;
-
-    /// <summary>The underlying physics world that owns all bodies and contact state.</summary>
-    private World _world;
-
+    
     /// <summary>Creates a new service with an empty physics world.</summary>
-    public PhysicsService() => _world = CreateWorld();
+    public PhysicsService() => World = CreateWorld();
 
     /// <summary>
     /// Creates a physics body in the world.
@@ -36,7 +37,7 @@ internal class PhysicsService : IDisposable, IGameService
     /// <returns>The newly created body.</returns>
     public Body CreateBody(BodyType bodyType)
     {
-        var body = _world.CreateBody(bodyType: bodyType);
+        var body = World.CreateBody(bodyType: bodyType);
         return body;
     }
 
@@ -49,7 +50,7 @@ internal class PhysicsService : IDisposable, IGameService
     /// <returns>The newly created body.</returns>
     public Body CreateBody(Vector2 position, float rotation, BodyType bodyType)
     {
-        var body = _world.CreateBody(position, rotation, bodyType);
+        var body = World.CreateBody(position, rotation, bodyType);
         return body;
     }
 
@@ -62,7 +63,7 @@ internal class PhysicsService : IDisposable, IGameService
     public Fixture CreateEdgeWithFixture(Vector2 start, Vector2 end)
     {
         // Create a static body for the edge.
-        var body = _world.CreateEdge(start, end);
+        var body = World.CreateEdge(start, end);
         var shape = new EdgeShape(start, end);
 
         // Add the shape (edge fixture in this case).
@@ -78,7 +79,7 @@ internal class PhysicsService : IDisposable, IGameService
     /// <summary>
     /// Gets or sets the gravitational acceleration for the physics world.
     /// </summary>
-    public Vector2 Gravity { set => _world.Gravity = value; }
+    public Vector2 Gravity { set => World.Gravity = value; }
 
     /// <summary>
     /// Casts a ray from the specified body in its facing direction and returns information 
@@ -171,7 +172,7 @@ internal class PhysicsService : IDisposable, IGameService
         var direction = Vector2.Normalize(customDirection ?? originBody.Rotation.ForwardVector);
         var end = start + direction * maxDistance;
 
-        _world.RayCast(handler, start, end);
+        World.RayCast(handler, start, end);
 
         return bestHit;
     }
@@ -185,7 +186,7 @@ internal class PhysicsService : IDisposable, IGameService
         DisposeWorld();
 
         // Create a completely fresh world.
-        _world = CreateWorld();
+        World = CreateWorld();
     }
 
     /// <summary>
@@ -200,7 +201,7 @@ internal class PhysicsService : IDisposable, IGameService
 
     /// <summary>Advances the physics simulation by the given time step.</summary>
     /// <param name="deltaTime">The elapsed time since the last step, in seconds.</param>
-    public void Step(float deltaTime) => _world.Step(deltaTime);
+    public void Step(float deltaTime) => World.Step(deltaTime);
 
     /// <summary>Converts a scalar distance from simulation units to display (pixel) units.</summary>
     /// <param name="simUnits">The value in simulation units.</param>
@@ -237,29 +238,29 @@ internal class PhysicsService : IDisposable, IGameService
     private void DisposeWorld()
     {
         // If the world is null, there's nothing to dispose or clear, so we can simply return.
-        if (_world is null)
+        if (World is null)
             return;
 
         // Now remove all bodies from the world. We use ToArray() to
         // avoid modifying the collection while iterating.
-        foreach (var item in _world.BodyList.ToArray())
-            _world.Remove(item);
+        foreach (var item in World.BodyList.ToArray())
+            World.Remove(item);
 
         // Unsubscribe any existing event handlers to prevent memory leaks or unintended behavior.
-        UnsubscribeEvent(_world.ContactManager, nameof(ContactManager.BeginContact));
-        UnsubscribeEvent(_world.ContactManager, nameof(ContactManager.EndContact));
-        UnsubscribeEvent(_world.ContactManager, nameof(ContactManager.PreSolve));
-        UnsubscribeEvent(_world.ContactManager, nameof(ContactManager.PostSolve));
+        UnsubscribeEvent(World.ContactManager, nameof(ContactManager.BeginContact));
+        UnsubscribeEvent(World.ContactManager, nameof(ContactManager.EndContact));
+        UnsubscribeEvent(World.ContactManager, nameof(ContactManager.PreSolve));
+        UnsubscribeEvent(World.ContactManager, nameof(ContactManager.PostSolve));
 
         // Clear any remaining event handlers to ensure a clean slate.
-        _world.ContactManager.BeginContact = null;
-        _world.ContactManager.EndContact = null;
-        _world.ContactManager.PreSolve = null;
-        _world.ContactManager.PostSolve = null;
+        World.ContactManager.BeginContact = null;
+        World.ContactManager.EndContact = null;
+        World.ContactManager.PreSolve = null;
+        World.ContactManager.PostSolve = null;
 
         // Clear any forces and reset the world state to ensure it's ready for reuse.
-        _world.ClearForces();
-        _world.Clear();
+        World.ClearForces();
+        World.Clear();
     }
 
     /// <summary>

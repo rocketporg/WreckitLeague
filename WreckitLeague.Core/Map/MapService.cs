@@ -73,12 +73,12 @@ internal class MapService(
     /// <summary>
     /// Jumps layer of the current map.
     /// </summary>
-    public TilemapTileLayer JumpsTileLayer => _map.Layers.GetLayer<TilemapTileLayer>("Jumps");
+    public TilemapTileLayer JumpRampsTileLayer => _map.Layers.GetLayer<TilemapTileLayer>("Jumps");
 
     /// <summary>
     /// Gets the positions of jump collision objects.
     /// </summary>
-    public RectangleF[] JumpCollisionObjects => GetMapObjectsFromLayerAsRectangleF("JumpCollisionObjects");
+    public TilemapObject[] JumpCollisionObjects => GetMapObjectsFromLayer("JumpCollisionObjects");
 
     /// <summary>
     /// Player or NPC spawn positions available on the current map.

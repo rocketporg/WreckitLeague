@@ -1,6 +1,6 @@
 ﻿using nkast.Aether.Physics2D.Dynamics;
 
-namespace WreckitLeague.Core.Map;
+namespace WreckitLeague.Core.Map.Collisions;
 
 internal class MapObjectCollisionCategory
 {

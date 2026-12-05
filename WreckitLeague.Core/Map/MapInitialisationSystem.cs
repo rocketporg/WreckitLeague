@@ -4,6 +4,7 @@ using MonoGame.Extended.Tilemaps;
 using nkast.Aether.Physics2D.Dynamics;
 using System;
 using WreckitLeague.Core.Levels;
+using WreckitLeague.Core.Map.Collisions;
 using WreckitLeague.Core.Physics;
 using World = MonoGame.Extended.ECS.World;
 

@@ -1,4 +1,4 @@
-﻿namespace WreckitLeague.Core.Map;
+﻿namespace WreckitLeague.Core.Map.Collisions;
 
 internal class MapObjectPhysicsBodyTag
 {    
