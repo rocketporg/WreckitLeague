@@ -15,7 +15,7 @@ using System.Reflection;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Extensions;
 using WreckitLeague.Core.Localization;
-using WreckitLeague.Core.Screens;
+using WreckitLeague.Core.Screens.TestScreens;
 using WreckitLeague.Core.Shared;
 
 namespace WreckitLeague.Core;
@@ -280,7 +280,7 @@ public class GameMain : Game
         // else, including updating and drawing the screen. The screen manager will also deal with
         // changing screens, so we can just focus on loading the first screen here and not worry
         // about the rest of the game flow.
-        var startingScreen = _serviceProvider.GetRequiredService<ObstacleTestScreen>();
+        var startingScreen = _serviceProvider.GetRequiredService<BridgeTestScreen>();
         _screenManager.ShowScreen(startingScreen);
 
         base.LoadContent();

@@ -13,7 +13,7 @@ using WreckitLeague.Core.Shared;
 using WreckitLeague.Core.Sprites;
 using WreckitLeague.Core.Vehicles;
 
-namespace WreckitLeague.Core.Screens;
+namespace WreckitLeague.Core.Screens.TestScreens;
 
 /// <summary>
 /// A test screen for testing level changes and transitions, used to verify the

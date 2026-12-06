@@ -3,7 +3,7 @@ using MonoGame.Extended.Screens;
 using System.Threading.Tasks;
 using WreckitLeague.Core.Levels;
 
-namespace WreckitLeague.Core.Screens;
+namespace WreckitLeague.Core.Screens.TestScreens;
 
 /// <summary>
 /// Displays the finished level screen before advancing to the next level.

@@ -8,18 +8,19 @@ using WreckitLeague.Core.Levels;
 using WreckitLeague.Core.Map;
 using WreckitLeague.Core.Map.GroundLevel;
 using WreckitLeague.Core.Map.Ramps;
+using WreckitLeague.Core.Map.Obstacles;
 using WreckitLeague.Core.Physics;
 using WreckitLeague.Core.Player;
 using WreckitLeague.Core.Shared;
 using WreckitLeague.Core.Sprites;
 using WreckitLeague.Core.Vehicles;
 
-namespace WreckitLeague.Core.Screens;
+namespace WreckitLeague.Core.Screens.TestScreens;
 
 /// <summary>
-/// A test screen for testing jump ramps.
+/// A test screen for testing obstacles.
 /// </summary>
-internal class JumpRampTestScreen(
+internal class ObstacleTestScreen(
     CameraSystem cameraSystem,
     CustomRenderTarget customRenderTarget,
     FinishedLevelScreen finishedLevelScreen,
@@ -29,6 +30,7 @@ internal class JumpRampTestScreen(
     MapInitialisationSystem mapInitialisationSystem,
     LevelCompletionSystem levelCompletionSystem,
     LevelService levelService,
+    ObstacleSystem obstacleSystem,
     PauseScreen pauseScreen,
     PhysicsSystem physicsSystem,
     PlayerInputSystem playerInputSystem,
@@ -84,6 +86,9 @@ internal class JumpRampTestScreen(
             // Add the ramp update system after the vehicle systems. This is because
             // the ramp update system needs to know the state of the vehicles.
             .AddSystem(rampUpdateSystem)
+
+            // Add the obstacle system.
+            .AddSystem(obstacleSystem)
 
             // Add the ground level map drawing system as its the first thing that should
             // be drawn on the screen, before any sprites are drawn.

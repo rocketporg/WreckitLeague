@@ -8,7 +8,7 @@ using WreckitLeague.Core.Shared;
 using WreckitLeague.Core.Sprites;
 using WreckitLeague.Core.Vehicles;
 
-namespace WreckitLeague.Core.Screens;
+namespace WreckitLeague.Core.Screens.TestScreens;
 
 /// <summary>
 /// A test screen for driving a vehicle around without a map, used to verify the
