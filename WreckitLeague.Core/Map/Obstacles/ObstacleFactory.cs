@@ -1,12 +1,13 @@
 ﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Content;
-using Microsoft.Xna.Framework.Graphics;
 using MonoGame.Extended;
 using MonoGame.Extended.ECS;
 using MonoGame.Extended.Graphics;
 using nkast.Aether.Physics2D.Dynamics;
 using nkast.Aether.Physics2D.Dynamics.Contacts;
 using System;
+using System.Linq;
+using WreckitLeague.ContentReaders.Obstacles;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Map.Collisions;
 using WreckitLeague.Core.Map.Ramps;
@@ -38,6 +39,19 @@ internal class ObstacleFactory(ContentManager contentManager, PhysicsService phy
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="obstacleType"/> is not supported.</exception>
     public Entity CreateObstacle(Entity entity, Vector2 position, ObstacleType obstacleType, float destructionImpulseThreshold = 15f)
     {
+        // Load the obstacle properties file and the texture atlas
+        var configurations = contentManager.Load<ObstacleConfigurations>("Obstacles/obstacle-configurations");
+        var spriteAtlas = contentManager.Load<Texture2DAtlas>("Obstacles/obstacle-atlas");
+
+        // Get the properties for the specified obstacle.
+        var regionName = obstacleType.ToString().ToLower();
+        var regionFrame = "001";
+
+        var obstacleConfiguration = configurations
+            .Configurations
+            .Where(configuration => configuration.Name == regionName)
+            .Single();
+
         // We add an EntityStateComponent to obstacles so that we
         // can track their state (e.g., alive, dead) and manage
         // their lifecycle.
@@ -70,19 +84,11 @@ internal class ObstacleFactory(ContentManager contentManager, PhysicsService phy
         // Configure the obstacle component with the specified destruction impulse threshold and type.
         var obstacleComponent = entity.Get<ObstacleComponent>();
         obstacleComponent.DestructionImpulseThreshold = destructionImpulseThreshold;
-        obstacleComponent.ObstacleType = ObstacleType.Box;
+        obstacleComponent.ObstacleType = obstacleType;
 
-        // Add a sprite for this obstacle.
+        // Configure the sprite component.        
         var spriteComponent = entity.Get<SpriteComponent>();
-
-        var obstacleContentPath = obstacleType switch
-        {
-            ObstacleType.Box => "Obstacles/box",
-            _ => throw new ArgumentOutOfRangeException(nameof(obstacleType), obstacleType, null)
-        };
-
-        spriteComponent.Sprite = new Sprite(contentManager.Load<Texture2D>(obstacleContentPath));
-        spriteComponent.Sprite.Origin = spriteComponent.Sprite.Size.ToVector2() / 2f;
+        spriteComponent.Sprite = spriteAtlas.CreateSprite(regionName + "/" + regionFrame);
         spriteComponent.IsGroundLevel = true;
 
         // Setup physics for the obstacle. This is a dynamic body that can be pushed around and destroyed.
@@ -92,20 +98,18 @@ internal class ObstacleFactory(ContentManager contentManager, PhysicsService phy
         var rand = new Random();
         body.Rotation = MathHelper.ToRadians(rand.NextSingle(0, 359));
 
-        // Set some other stuff for the body. These values are somewhat arbitrary and
-        // can be tweaked for better gameplay feel. Ideally, we should be loading these
-        // values from a configuration file or defining them per obstacle type.
-        body.Mass = 0.5f;
-        body.AngularDamping = 2f;
-        body.LinearDamping = 1.5f;
+        // Set some other stuff for the body.
+        body.Mass = obstacleConfiguration.Mass;
+        body.AngularDamping = obstacleConfiguration.AngularDamping;
+        body.LinearDamping = obstacleConfiguration.LinearDamping;
 
         var fixture = body.CreateRectangle(
             width: physicsService.ToSimUnits(spriteComponent.Sprite.Size.X),
             height: physicsService.ToSimUnits(spriteComponent.Sprite.Size.Y),
-            density: 0.25f,
+            density: obstacleConfiguration.Density,
             offset: Vector2.Zero);
 
-        fixture.Restitution = 0.165f;
+        fixture.Restitution = obstacleConfiguration.Restitution;
         fixture.Tag = EntityType.None;
         fixture.CollisionCategories = MapObjectCollisionCategory.GroundLevelObjectsCollisionCategory;
         fixture.CollidesWith = Category.All & ~MapObjectCollisionCategory.UpperLevelObjectsCollisionCategory;

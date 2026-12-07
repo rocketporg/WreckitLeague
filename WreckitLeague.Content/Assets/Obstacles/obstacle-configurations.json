@@ -1,0 +1,12 @@
+{  
+  "Configurations": [
+    {
+      "Name": "box",
+      "Density": 0.25,
+      "Mass": 0.5,
+      "Restitution": 0.165,
+      "AngularDamping": 2.0,
+      "LinearDamping": 1.5
+    }
+  ]
+}

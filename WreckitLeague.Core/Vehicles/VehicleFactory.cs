@@ -38,8 +38,17 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
     public Entity Create(Entity entity, Vector2 position, VehicleType vehicleType)
     {
         // Load the vehicle properties file and the texture atlas
-        var _vehicleConfigurations = contentManager.Load<VehicleConfigurations>("Vehicles/vehicle-configurations");
-        var _spriteAtlas = contentManager.Load<Texture2DAtlas>("Vehicles/vehicle-atlas");
+        var configurations = contentManager.Load<VehicleConfigurations>("Vehicles/vehicle-configurations");
+        var spriteAtlas = contentManager.Load<Texture2DAtlas>("Vehicles/vehicle-atlas");
+
+        // Get the properties for the specified vehicle.
+        var regionName = vehicleType.ToString().ToLower();
+        var regionFrame = "001";
+
+        var vehicleConfiguration = configurations
+            .Configurations
+            .Where(configuration => configuration.Name == regionName)
+            .Single();
 
         // Attach the angular drag component, which allows the vehicle to experience drag/friction
         // forces in rotational motion. Works with the angular drag system to apply forces to the
@@ -105,19 +114,10 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
         // the sprite and sprite shadow components.
         entity.Attach(new Transform2());
 
-        // Get the properties for the specified vehicle.
-        var regionName = vehicleType.ToString().ToLower();
-        var regionFrame = "001";
-
-        var vehicleConfiguration = _vehicleConfigurations
-            .Vehicles
-            .Where(configuration => configuration.Name == regionName)
-            .Single();
-
         // Configure the angular drag component.
         var angularDragComponent = entity.Get<AngularDragComponent>();
         angularDragComponent.Drag = vehicleConfiguration.AngularDrag;
-        angularDragComponent.RateOfChange = _vehicleConfigurations.AngularDragRateOfChange;
+        angularDragComponent.RateOfChange = configurations.AngularDragRateOfChange;
 
         // Configure the brake component.
         var brakeComponent = entity.Get<BrakeComponent>();
@@ -142,7 +142,7 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
         // Configure the linear drag component.
         var linearDragComponent = entity.Get<LinearDragComponent>();
         linearDragComponent.Drag = vehicleConfiguration.LinearDrag;
-        linearDragComponent.RateOfChange = _vehicleConfigurations.LinearDragRateOfChange;
+        linearDragComponent.RateOfChange = configurations.LinearDragRateOfChange;
 
         // Configure the reverse component.
         var reverseComponent = entity.Get<ReverseComponent>();
@@ -151,12 +151,12 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
 
         // Configure the sprite component.        
         var spriteComponent = entity.Get<SpriteComponent>();
-        spriteComponent.Sprite = _spriteAtlas.CreateSprite(regionName + "/" + regionFrame);
+        spriteComponent.Sprite = spriteAtlas.CreateSprite(regionName + "/" + regionFrame);
         spriteComponent.IsGroundLevel = true;
 
         // Configure a sprite shadow.
         var spriteShadowComponent = entity.Get<SpriteShadowComponent>();
-        spriteShadowComponent.Sprite = _spriteAtlas.CreateSprite(regionName + "/" + regionFrame);
+        spriteShadowComponent.Sprite = spriteAtlas.CreateSprite(regionName + "/" + regionFrame);
         spriteShadowComponent.Sprite.Color = new(Color.Black, 0.5f);
         spriteComponent.IsGroundLevel = true;
 

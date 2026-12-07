@@ -1,7 +1,7 @@
 {
   "AngularDragRateOfChange": 0.5,
   "LinearDragRateOfChange": 3.5,
-  "Vehicles": [
+  "Configurations": [
     {
       "Name": "redcar",
       "AngularDrag": 3.0,

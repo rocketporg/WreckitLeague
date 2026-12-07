@@ -13,6 +13,7 @@ using MonoGame.Extended.Content.Pipeline.TextureAtlases;
 using MonoGame.Extended.Content.Pipeline.Tilemaps;
 using MonoGame.Extended.Content.Pipeline.Tilemaps.Tiled;
 using MonoGame.Framework.Content.Pipeline.Builder;
+using WreckitLeague.ContentReaders.Obstacles;
 using WreckitLeague.ContentReaders.Vehicles;
 
 var contentCollectionArgs = new ContentBuilderParams()
@@ -53,26 +54,36 @@ public class Builder : ContentBuilder
 
         contentCollection.Include<WildcardRule>("Maps/Test/*.tmx", tiledMapImporter, tiledMapProcessor);
 
-        // Include the vehicle textures.
-        contentCollection.Include("Vehicles/vehicle-textures.png");
-
-        // Include all vehicle assets in the content build.
+        // We'll need some custom importers and processors to handle the vehicle configurations and texture atlas.
         var texturePackerJsonImporter = new TexturePackerJsonImporter();
         var texturePackerProcessor = new TexturePackerProcessor();
+        var jsonContentImporter = new JsonContentImporter();
 
+        // Include the vehicle textures and atlas. The texture atlas is a JSON file that describes how
+        // the individual vehicle textures are packed into a single texture.
+        contentCollection.Include("Vehicles/vehicle-textures.png");
         contentCollection.Include("Vehicles/vehicle-atlas.json", texturePackerJsonImporter, texturePackerProcessor);
 
-        var jsonContentImporter = new JsonContentImporter();
-        var jsonContentProcessor = new JsonContentProcessor
-        {            
+        var vehicleConfigurationJsonContentProcessor = new JsonContentProcessor
+        {
             ContentType = $"{typeof(VehicleConfigurationsReader).FullName}, {typeof(VehicleConfigurationsReader).Assembly.FullName}"
         };
 
-        contentCollection.Include("Vehicles/vehicle-configurations.json", jsonContentImporter, jsonContentProcessor);
+        contentCollection.Include("Vehicles/vehicle-configurations.json", jsonContentImporter, vehicleConfigurationJsonContentProcessor);
 
-        // Include the box obstacle textures.
-        contentCollection.Include("Obstacles/box.png");
+        // Include the obstacle textures and atlas. The texture atlas is a JSON file that describes how
+        // the individual obstacle textures are packed into a single texture.
+        contentCollection.Include("Obstacles/obstacle-textures.png");
+        contentCollection.Include("Obstacles/obstacle-atlas.json", texturePackerJsonImporter, texturePackerProcessor);
 
+        var obstacleConfigurationJsonContentProcessor = new JsonContentProcessor
+        {
+            ContentType = $"{typeof(ObstacleConfigurationsReader).FullName}, {typeof(ObstacleConfigurationsReader).Assembly.FullName}"
+        };
+
+        contentCollection.Include("Obstacles/obstacle-configurations.json", jsonContentImporter, obstacleConfigurationJsonContentProcessor);
+
+        // Done...
         return contentCollection;
     }
 }
