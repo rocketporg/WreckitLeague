@@ -15,10 +15,7 @@ namespace WreckitLeague.Core.Map;
 /// it. Note that this system is only intended to be used once per screen, and should be disposed of after use. It
 /// should not contain any draw or update logic, that should be handled by other systems.
 /// </summary>
-internal class MapInitialisationSystem(
-    LevelService levelService,
-    MapService mapService,
-    PhysicsService physicsService) : ISystem
+internal class MapInitialisationSystem(LevelService levelService, MapService mapService, PhysicsService physicsService) : ISystem
 {
     /// <inheritdoc />
     public void Dispose() { }
@@ -132,6 +129,7 @@ internal class MapInitialisationSystem(
             fixture.Tag = new MapObjectPhysicsBodyTag();
             fixture.CollisionCategories = collisionCategory;
             fixture.CollidesWith = collidesWith;
+            fixture.Restitution = 0.0f; // No bounce for map collision objects.
         }
     }
 
@@ -158,5 +156,6 @@ internal class MapInitialisationSystem(
         fixture.Tag = new MapObjectPhysicsBodyTag();
         fixture.CollisionCategories = collisionCategory;
         fixture.CollidesWith = collidesWith;
+        fixture.Restitution = 0.0f; // No bounce for map collision objects.
     }
 }

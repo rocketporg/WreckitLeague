@@ -15,7 +15,7 @@
       "Mass": 0.5,
       "MaxForwardSpeed": 20.0,
       "MaxReversingSpeed": 8.0,
-      "Restitution": 0.65,
+      "Restitution": 0.35,
       "ReversePower": 40.0,
       "SkiddingDriftFactor": 0.99,
       "TurnSpeed": 10.0,
