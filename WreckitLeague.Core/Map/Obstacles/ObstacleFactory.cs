@@ -92,18 +92,18 @@ internal class ObstacleFactory(ContentManager contentManager, PhysicsService phy
         spriteComponent.IsGroundLevel = true;
 
         // Setup physics for the obstacle. This is a dynamic body that can be pushed around and destroyed.
-        var body = physicsService.World.CreateBody(physicsService.ToSimUnits(position), 0, BodyType.Dynamic);
+        var rigidBody = physicsService.World.CreateBody(physicsService.ToSimUnits(position), 0, BodyType.Dynamic);
 
         // Give it a random rotation.
         var rand = new Random();
-        body.Rotation = MathHelper.ToRadians(rand.NextSingle(0, 359));
+        rigidBody.Rotation = MathHelper.ToRadians(rand.NextSingle(0, 359));
 
         // Set some other stuff for the body.
-        body.Mass = obstacleConfiguration.Mass;
-        body.AngularDamping = obstacleConfiguration.AngularDamping;
-        body.LinearDamping = obstacleConfiguration.LinearDamping;
+        rigidBody.Mass = obstacleConfiguration.Mass;
+        rigidBody.AngularDamping = obstacleConfiguration.AngularDamping;
+        rigidBody.LinearDamping = obstacleConfiguration.LinearDamping;
 
-        var fixture = body.CreateRectangle(
+        var fixture = rigidBody.CreateRectangle(
             width: physicsService.ToSimUnits(spriteComponent.Sprite.Size.X),
             height: physicsService.ToSimUnits(spriteComponent.Sprite.Size.Y),
             density: obstacleConfiguration.Density,
@@ -117,7 +117,7 @@ internal class ObstacleFactory(ContentManager contentManager, PhysicsService phy
 
         // Now configure the physics body component.
         var rigidBodyComponent = entity.Get<RigidBodyComponent>();
-        rigidBodyComponent.Body = body;
+        rigidBodyComponent.Body = rigidBody;
         rigidBodyComponent.Body.Tag = new RigidBodyTag
         {
             EntityType = EntityType.Obstacle,

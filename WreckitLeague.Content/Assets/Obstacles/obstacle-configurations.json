@@ -3,6 +3,7 @@
     {
       "Name": "box",
       "Density": 0.25,
+      "DestructionImpulseThreshold": 15.0,
       "Mass": 0.5,
       "Restitution": 0.165,
       "AngularDamping": 2.0,

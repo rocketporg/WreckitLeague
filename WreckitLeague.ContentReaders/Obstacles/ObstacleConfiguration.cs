@@ -8,6 +8,7 @@ public class ObstacleConfiguration
 {
     public float AngularDamping { get; set; }    
     public float Density { get; set; }
+    public float DestructionImpulseThreshold { get; set; }
     public float LinearDamping { get; set; }
     public float Mass { get; set; }
     public string Name { get; set; } = default!;

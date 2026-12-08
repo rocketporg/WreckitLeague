@@ -2,6 +2,6 @@
 
 internal class ObstacleComponent
 {
-    public float DestructionImpulseThreshold = 15f;
+    public float DestructionImpulseThreshold;
     public ObstacleType ObstacleType;
 }
