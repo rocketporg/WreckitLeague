@@ -116,6 +116,16 @@ internal class MapService(
     public TilemapTileLayer UpperLevelTileLayer => _map.Layers.GetLayer<TilemapTileLayer>("UpperLevel");
 
     /// <summary>
+    /// Gets the water trap collision objects.
+    /// </summary>
+    public TilemapObject[] WaterTrapCollisionObjects => GetMapObjectsFromLayer("WaterTrapCollisionObjects");
+
+    /// <summary>
+    /// Water traps layer of the current map.
+    /// </summary>
+    public TilemapTileLayer WaterTrapsTileLayer => _map.Layers.GetLayer<TilemapTileLayer>("WaterTraps");
+
+    /// <summary>
     /// Way points available on the current map.
     /// </summary>
     public Vector2[] WayPoints => GetMapObjectPositionsFromLayerAsVector2("WayPoints");

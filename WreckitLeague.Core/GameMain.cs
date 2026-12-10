@@ -280,7 +280,7 @@ public class GameMain : Game
         // else, including updating and drawing the screen. The screen manager will also deal with
         // changing screens, so we can just focus on loading the first screen here and not worry
         // about the rest of the game flow.
-        var startingScreen = _serviceProvider.GetRequiredService<BridgeTestScreen>();
+        var startingScreen = _serviceProvider.GetRequiredService<WaterTrapTestScreen>();
         _screenManager.ShowScreen(startingScreen);
 
         base.LoadContent();

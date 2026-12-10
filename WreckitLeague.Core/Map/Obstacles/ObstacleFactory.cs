@@ -33,11 +33,10 @@ internal class ObstacleFactory(ContentManager contentManager, PhysicsService phy
     /// </summary>
     /// <param name="entity">The entity to configure as an obstacle.</param>
     /// <param name="position">The position of the obstacle in world units.</param>
-    /// <param name="obstacleType">The type of obstacle to create.</param>
-    /// <param name="destructionImpulseThreshold">The impulse threshold at which the obstacle can be destroyed.</param>
+    /// <param name="obstacleType">The type of obstacle to create.</param>    
     /// <returns>The configured obstacle entity.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="obstacleType"/> is not supported.</exception>
-    public Entity CreateObstacle(Entity entity, Vector2 position, ObstacleType obstacleType, float destructionImpulseThreshold = 15f)
+    public Entity CreateObstacle(Entity entity, Vector2 position, ObstacleType obstacleType)
     {
         // Load the obstacle properties file and the texture atlas
         var configurations = contentManager.Load<ObstacleConfigurations>("Obstacles/obstacle-configurations");
@@ -83,7 +82,7 @@ internal class ObstacleFactory(ContentManager contentManager, PhysicsService phy
 
         // Configure the obstacle component with the specified destruction impulse threshold and type.
         var obstacleComponent = entity.Get<ObstacleComponent>();
-        obstacleComponent.DestructionImpulseThreshold = destructionImpulseThreshold;
+        obstacleComponent.DestructionImpulseThreshold = obstacleConfiguration.DestructionImpulseThreshold;
         obstacleComponent.ObstacleType = obstacleType;
 
         // Configure the sprite component.        

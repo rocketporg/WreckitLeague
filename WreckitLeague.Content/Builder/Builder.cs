@@ -83,6 +83,11 @@ public class Builder : ContentBuilder
 
         contentCollection.Include("Obstacles/obstacle-configurations.json", jsonContentImporter, obstacleConfigurationJsonContentProcessor);
 
+        // Include the water textures and atlas. The texture atlas is a JSON file that describes how
+        // the individual water textures are packed into a single texture.
+        contentCollection.Include("Water/water-textures.png");
+        contentCollection.Include("Water/water-atlas.json", texturePackerJsonImporter, texturePackerProcessor);
+
         // Done...
         return contentCollection;
     }

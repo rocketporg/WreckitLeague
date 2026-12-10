@@ -9,6 +9,7 @@ using WreckitLeague.ContentReaders.Vehicles;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Map.Collisions;
 using WreckitLeague.Core.Map.Ramps;
+using WreckitLeague.Core.Map.Water;
 using WreckitLeague.Core.Physics;
 using WreckitLeague.Core.Shared;
 using WreckitLeague.Core.Sprites;
@@ -113,6 +114,11 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
         // and scale in the game world. This is used to track position mainly, and for rendering
         // the sprite and sprite shadow components.
         entity.Attach(new Transform2());
+
+        // Attach the water trap collision component, which allows the vehicle to detect when it
+        // is colliding with a water trap. This is used to trigger the sinking behavior when the
+        // vehicle enters a water trap area.
+        entity.Attach(new WaterTrapCollisionComponent());
 
         // Configure the angular drag component.
         var angularDragComponent = entity.Get<AngularDragComponent>();
