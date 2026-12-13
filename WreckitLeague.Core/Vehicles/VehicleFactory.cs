@@ -8,6 +8,7 @@ using System.Linq;
 using WreckitLeague.ContentReaders.Vehicles;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Map.Collisions;
+using WreckitLeague.Core.Map.Hazards;
 using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Map.Water;
 using WreckitLeague.Core.Physics;
@@ -88,6 +89,10 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
         // drag/friction forces in straight line motion. Works with the linear drag
         // system to apply forces to the vehicle's rigid body.
         entity.Attach(new LinearDragComponent());
+
+        // Attach the oil spill collision component, which allows the vehicle to
+        // collide with oil spills and experience slipping and reduced grip.
+        entity.Attach(new OilSpillCollisionComponent());
 
         // Attach the ramp collision component, which allows the vehicle to
         // interact with ramps in the game world.

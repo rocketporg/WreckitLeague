@@ -81,6 +81,16 @@ internal class MapService(
     public TilemapObject[] JumpCollisionObjects => GetMapObjectsFromLayer("JumpCollisionObjects");
 
     /// <summary>
+    /// Gets the oil spill collision objects.
+    /// </summary>
+    public RectangleF[] OilSpillCollisionObjects => GetMapObjectsFromLayerAsRectangleF("OilSpillCollisionObjects");
+
+    /// <summary>
+    /// Gets the tilemap layer containing oil spills.
+    /// </summary>
+    public TilemapTileLayer OilSpillTileLayer => _map.Layers.GetLayer<TilemapTileLayer>("OilSpills");
+
+    /// <summary>
     /// Player or NPC spawn positions available on the current map.
     /// </summary>
     public Vector2[] SpawnPositions => GetMapObjectPositionsFromLayerAsVector2("SpawnPositions");
