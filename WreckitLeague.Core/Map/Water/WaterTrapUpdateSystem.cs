@@ -5,7 +5,7 @@ using MonoGame.Extended.ECS.Systems;
 using nkast.Aether.Physics2D.Dynamics;
 using nkast.Aether.Physics2D.Dynamics.Contacts;
 using WreckitLeague.Core.Entities;
-using WreckitLeague.Core.Map.Ramps;
+using WreckitLeague.Core.Extensions;
 using WreckitLeague.Core.Physics;
 using WreckitLeague.Core.Respawning;
 using WreckitLeague.Core.Vehicles.Jumping;
@@ -23,7 +23,6 @@ internal class WaterTrapUpdateSystem(MapService mapService, WaterSplashFactory w
 {
     private ComponentMapper<EntityStateComponent> _entityStateMapper = default!;
     private ComponentMapper<JumpComponent> _jumpMapper = default!;
-    private ComponentMapper<RampCollisionComponent> _rampCollisionMapper = default!;
     private ComponentMapper<RespawnComponent> _respawnMapper = default!;
     private ComponentMapper<RigidBodyComponent> _rigidBodyMapper = default!;
     private ComponentMapper<Transform2> _transformMapper = default!;
@@ -34,7 +33,6 @@ internal class WaterTrapUpdateSystem(MapService mapService, WaterSplashFactory w
         // Get component mappers.        
         _entityStateMapper = mapperService.GetMapper<EntityStateComponent>();
         _jumpMapper = mapperService.GetMapper<JumpComponent>();
-        _rampCollisionMapper = mapperService.GetMapper<RampCollisionComponent>();
         _respawnMapper = mapperService.GetMapper<RespawnComponent>();
         _rigidBodyMapper = mapperService.GetMapper<RigidBodyComponent>();
         _transformMapper = mapperService.GetMapper<Transform2>();
@@ -53,11 +51,11 @@ internal class WaterTrapUpdateSystem(MapService mapService, WaterSplashFactory w
     public override void Process(GameTime gameTime, int entityId)
     {
         // Skip if the entity is already in the process of dying.
-        if (IsDying(entityId))
+        if (_entityStateMapper.IsDying(entityId))
             return;
 
         // If the entity has been marked as dead...
-        if (IsDead(entityId))
+        if (_entityStateMapper.IsDead(entityId))
         {
             // Destroy it and skip to the next...
             DestroyEntity(entityId);
@@ -65,7 +63,7 @@ internal class WaterTrapUpdateSystem(MapService mapService, WaterSplashFactory w
         }
 
         // Skip if this entity is jumping
-        if (IsJumping(entityId))
+        if (_jumpMapper.IsJumping(entityId))
             return;
 
         // Otherwise, if the entity is still alive and has hit a water trap...
@@ -73,55 +71,6 @@ internal class WaterTrapUpdateSystem(MapService mapService, WaterSplashFactory w
 
         if (waterTrapCollisionComponent.IsColliding)
             SinkInWater(entityId);
-    }
-
-    /// <summary>
-    /// Determines whether an entity is in the dead state.
-    /// </summary>
-    /// <param name="entityId">The entity identifier.</param>
-    /// <returns><see langword="true"/> if the entity exists and is dead; otherwise, <see langword="false"/>.</returns>
-    private bool IsDead(int entityId)
-    {
-        if (!_entityStateMapper.Has(entityId))
-            return false;
-
-        return _entityStateMapper.Get(entityId).State == EntityState.Dead;
-    }
-
-    /// <summary>
-    /// Determines whether the specified entity is dying.
-    /// </summary>
-    /// <param name="entityId">The identifier of the entity.</param>
-    /// <returns><see langword="true"/> if the entity is in the <see cref="EntityState.Dying"/> state; otherwise, <see
-    /// langword="false"/>.</returns>
-    private bool IsDying(int entityId)
-    {
-        if (!_entityStateMapper.Has(entityId))
-            return false;
-
-        return _entityStateMapper.Get(entityId).State == EntityState.Dying;
-    }
-
-    /// <summary>
-    /// Determines whether an entity is jumping or in the process of jumping.
-    /// </summary>
-    /// <param name="entityId">The identifier of the entity to check.</param>
-    /// <returns>true if the entity is jumping or in the process of jumping; otherwise, false.</returns>
-    private bool IsJumping(int entityId)
-    {
-        // If this entity can't jump...
-        if (!_jumpMapper.Has(entityId))
-            return false;
-
-        // If the entity is still on a ramp, but not yet jumped, we're
-        // still going to count them as in the process of jumping
-        var rampCollisionComponent = _rampCollisionMapper.Get(entityId);
-        if (rampCollisionComponent.CollidingWithRamp is not null)
-            return true;
-
-        // If they're not on ramp, but are in the air...
-        var jumpComponent = _jumpMapper.Get(entityId);
-        return jumpComponent.HeightOffTheGround > 0;
     }
 
     /// <summary>
@@ -148,12 +97,12 @@ internal class WaterTrapUpdateSystem(MapService mapService, WaterSplashFactory w
 
         // If the entity that is colliding with the water (e.g. a vehicle) is
         // in the process of dying, do nothing, just return...
-        if (IsDying(bodyCollidingWithThisWaterTrap.ParentEntity.Id))
+        if (_entityStateMapper.IsDying(bodyCollidingWithThisWaterTrap.ParentEntity.Id))
             return false;
 
         // Skip if the entity colliding with the water is
         // jumping, since an entity can't sink while jumping.
-        if (IsJumping(bodyCollidingWithThisWaterTrap.ParentEntity.Id))
+        if (_jumpMapper.IsJumping(bodyCollidingWithThisWaterTrap.ParentEntity.Id))
             return false;
 
         // Skip if for some reason the entity that is colliding with the water
@@ -182,16 +131,25 @@ internal class WaterTrapUpdateSystem(MapService mapService, WaterSplashFactory w
     private void SinkInWater(int entityId)
     {
         // Ignore if this entity is already dying...
-        if (IsDying(entityId))
+        if (_entityStateMapper.IsDying(entityId))
             return;
 
-        // Create a water splash animation at this position.
-        var transformComponent = _transformMapper.Get(entityId);
-        waterSplashFactory.CreateWaterSplash(CreateEntity(), transformComponent.Position);
+        // Ignore if this entity is already respawning...
+        if (_entityStateMapper.IsRespawning(entityId))
+            return;
 
-        // Indicate that this entity is dying.
+        // Reset the water trap collision flag so that this entity is
+        // no longer 'flagged' as colliding with the water trap.
+        var waterTrapCollisionComponent = _waterTrapCollisionMapper.Get(entityId);
+        waterTrapCollisionComponent.IsColliding = false;
+
+        // Also, indicate that this entity is now dying (as it is sinking in the water).
         var entityStateComponent = _entityStateMapper.Get(entityId);
         entityStateComponent.State = EntityState.Dying;
+
+        // Create a water splash animation at this position where the entity is sinking.
+        var transformComponent = _transformMapper.Get(entityId);
+        waterSplashFactory.CreateWaterSplash(CreateEntity(), transformComponent.Position);
 
         // Reset all physics forces for this entities rigid body etc...
         var rigidBodyComponent = _rigidBodyMapper.Get(entityId);

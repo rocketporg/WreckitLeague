@@ -6,17 +6,18 @@ using MonoGame.Extended.Screens;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Levels;
 using WreckitLeague.Core.Map;
+using WreckitLeague.Core.Map.Bridges;
 using WreckitLeague.Core.Map.GroundLevel;
-using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Map.Obstacles;
+using WreckitLeague.Core.Map.Ramps;
+using WreckitLeague.Core.Map.UpperLevel;
+using WreckitLeague.Core.Map.Water;
 using WreckitLeague.Core.Physics;
 using WreckitLeague.Core.Player;
+using WreckitLeague.Core.Respawning;
 using WreckitLeague.Core.Shared;
 using WreckitLeague.Core.Sprites;
 using WreckitLeague.Core.Vehicles;
-using WreckitLeague.Core.Map.UpperLevel;
-using WreckitLeague.Core.Map.Bridges;
-using WreckitLeague.Core.Map.Water;
 
 namespace WreckitLeague.Core.Screens.TestScreens;
 
@@ -42,6 +43,7 @@ internal class WaterTrapTestScreen(
     PlayerSpawnSystem playerSpawnSystem,
     RampDrawingSystem rampDrawingSystem,
     RampUpdateSystem rampUpdateSystem,
+    RepawnSystem repawnSystem,
     ScreenManager screenManager,
     SpriteShadowDrawingSystem spriteShadowDrawingSystem,
     UpperLevelMapDrawingSystem upperLevelMapDrawingSystem,
@@ -49,8 +51,8 @@ internal class WaterTrapTestScreen(
     UpperLevelTransitionSystem upperLevelTransitionSystem,
     VehicleControlSystem vehicleControlSystem,
     VehicleSystemCollection vehicleSystemCollection,
-    WaterTrapDrawingSystem waterDrawingSystem,
-    WaterTrapUpdateSystem waterUpdateSystem) : GameScreen(game)
+    WaterTrapDrawingSystem waterTrapDrawingSystem,
+    WaterTrapUpdateSystem waterTrapUpdateSystem) : GameScreen(game)
 {
     private int _currentLevel;
     private World? _world;
@@ -96,19 +98,23 @@ internal class WaterTrapTestScreen(
             // Add the ramp update system after the vehicle systems. This is because
             // the ramp update system needs to know the state of the vehicles.
             .AddSystem(rampUpdateSystem)
-            
+
             // Add the obstacle system.
             .AddSystem(obstacleSystem)
 
             // Add the water system.
-            .AddSystem(waterUpdateSystem)
+            .AddSystem(waterTrapUpdateSystem)
+
+            // Add the respawn system which will handle respawning vehicles that
+            // have 'died' or are otherwise in a state that requires respawning.
+            .AddSystem(repawnSystem)
 
             // Add the ground level map drawing system as its the first thing that should
             // be drawn on the screen, before any sprites are drawn.
             .AddSystem(groundLevelTransitionSystem)
             .AddSystem(groundLevelMapDrawingSystem)
             .AddSystem(rampDrawingSystem)
-            .AddSystem(waterDrawingSystem)
+            .AddSystem(waterTrapDrawingSystem)
 
             // Add the ground level sprite drawing system last so that it draws on top of
             // everything else including the ground level map.

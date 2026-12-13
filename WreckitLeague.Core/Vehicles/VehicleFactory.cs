@@ -11,6 +11,7 @@ using WreckitLeague.Core.Map.Collisions;
 using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Map.Water;
 using WreckitLeague.Core.Physics;
+using WreckitLeague.Core.Respawning;
 using WreckitLeague.Core.Shared;
 using WreckitLeague.Core.Sprites;
 using WreckitLeague.Core.Vehicles.Braking;
@@ -91,6 +92,10 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
         // Attach the ramp collision component, which allows the vehicle to
         // interact with ramps in the game world.
         entity.Attach(new RampCollisionComponent());
+
+        // Attach the respawn component, which works with the respawn system to allow
+        // the vehicle to respawn at a specified position after a delay.
+        entity.Attach(new RespawnComponent());
 
         // Attach the reverse component, which works with the reversing system
         // to allow the vehicle to move in reverse.
