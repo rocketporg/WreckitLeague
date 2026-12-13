@@ -31,11 +31,12 @@ internal class WaterTrapTestScreen(
     FinishedLevelScreen finishedLevelScreen,
     GameMain game,
     GroundLevelMapDrawingSystem groundLevelMapDrawingSystem,
+    GroundLevelMapInitialisationSystem groundLevelMapInitialisationSystem,
     GroundLevelSpriteDrawingSystem groundLevelSpriteDrawingSystem,
     GroundLevelTransitionSystem groundLevelTransitionSystem,
-    MapInitialisationSystem mapInitialisationSystem,
     LevelCompletionSystem levelCompletionSystem,
     LevelService levelService,
+    MapLoadingSystem mapLoadingSystem,
     ObstacleSystem obstacleSystem,
     PauseScreen pauseScreen,
     PhysicsSystem physicsSystem,
@@ -47,6 +48,7 @@ internal class WaterTrapTestScreen(
     ScreenManager screenManager,
     SpriteShadowDrawingSystem spriteShadowDrawingSystem,
     UpperLevelMapDrawingSystem upperLevelMapDrawingSystem,
+    UpperLevelMapInitialisationSystem upperLevelMapInitialisationSystem,
     UpperLevelSpriteDrawingSystem upperLevelSpriteDrawingSystem,
     UpperLevelTransitionSystem upperLevelTransitionSystem,
     VehicleControlSystem vehicleControlSystem,
@@ -80,7 +82,9 @@ internal class WaterTrapTestScreen(
             // Add the map initialisation system so that the map details are available
             // to the other systems. This system will also create the map boundaries in
             // the physics simulation.
-            .AddSystem(mapInitialisationSystem)
+            .AddSystem(mapLoadingSystem)
+            .AddSystem(groundLevelMapInitialisationSystem)
+            .AddSystem(upperLevelMapInitialisationSystem)
 
             // Add the player spawn system before the player input system so that the
             // player entity is created before we try to process input for it.

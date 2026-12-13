@@ -25,10 +25,11 @@ internal class JumpRampTestScreen(
     FinishedLevelScreen finishedLevelScreen,
     GameMain game,
     GroundLevelMapDrawingSystem groundLevelMapDrawingSystem,
-    GroundLevelSpriteDrawingSystem groundLevelSpriteDrawingSystem,    
-    MapInitialisationSystem mapInitialisationSystem,
+    GroundLevelMapInitialisationSystem groundLevelMapInitialisationSystem,
+    GroundLevelSpriteDrawingSystem groundLevelSpriteDrawingSystem,
     LevelCompletionSystem levelCompletionSystem,
     LevelService levelService,
+    MapLoadingSystem mapLoadingSystem,
     PauseScreen pauseScreen,
     PhysicsSystem physicsSystem,
     PlayerInputSystem playerInputSystem,
@@ -66,7 +67,8 @@ internal class JumpRampTestScreen(
             // Add the map initialisation system so that the map details are available
             // to the other systems. This system will also create the map boundaries in
             // the physics simulation.
-            .AddSystem(mapInitialisationSystem)
+            .AddSystem(mapLoadingSystem)
+            .AddSystem(groundLevelMapInitialisationSystem)
 
             // Add the player spawn system before the player input system so that the
             // player entity is created before we try to process input for it.

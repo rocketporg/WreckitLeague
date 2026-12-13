@@ -25,10 +25,11 @@ internal class LevelChangeTestScreen(
     FinishedLevelScreen finishedLevelScreen,
     GameMain game,
     GroundLevelMapDrawingSystem groundLevelMapDrawingSystem,
-    GroundLevelSpriteDrawingSystem groundLevelSpriteDrawingSystem,
-    MapInitialisationSystem mapInitialisationSystem,
+    GroundLevelMapInitialisationSystem groundLevelMapInitialisationSystem,
+    GroundLevelSpriteDrawingSystem groundLevelSpriteDrawingSystem,    
     LevelCompletionSystem levelCompletionSystem,
     LevelService levelService,
+    MapLoadingSystem mapLoadingSystem,
     PhysicsSystem physicsSystem,
     PlayerInputSystem playerInputSystem,
     PlayerSpawnSystem playerSpawnSystem,
@@ -62,7 +63,8 @@ internal class LevelChangeTestScreen(
             // Add the map initialisation system so that the map details are available
             // to the other systems. This system will also create the map boundaries in
             // the physics simulation.
-            .AddSystem(mapInitialisationSystem)
+            .AddSystem(mapLoadingSystem)
+            .AddSystem(groundLevelMapInitialisationSystem)
 
             // Add the player spawn system before the player input system so that the
             // player entity is created before we try to process input for it.

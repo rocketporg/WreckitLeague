@@ -6,16 +6,16 @@ using MonoGame.Extended.Screens;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Levels;
 using WreckitLeague.Core.Map;
+using WreckitLeague.Core.Map.Bridges;
 using WreckitLeague.Core.Map.GroundLevel;
-using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Map.Obstacles;
+using WreckitLeague.Core.Map.Ramps;
+using WreckitLeague.Core.Map.UpperLevel;
 using WreckitLeague.Core.Physics;
 using WreckitLeague.Core.Player;
 using WreckitLeague.Core.Shared;
 using WreckitLeague.Core.Sprites;
 using WreckitLeague.Core.Vehicles;
-using WreckitLeague.Core.Map.UpperLevel;
-using WreckitLeague.Core.Map.Bridges;
 
 namespace WreckitLeague.Core.Screens.TestScreens;
 
@@ -29,11 +29,12 @@ internal class BridgeTestScreen(
     FinishedLevelScreen finishedLevelScreen,
     GameMain game,
     GroundLevelMapDrawingSystem groundLevelMapDrawingSystem,
+    GroundLevelMapInitialisationSystem groundLevelMapInitialisationSystem,
     GroundLevelSpriteDrawingSystem groundLevelSpriteDrawingSystem,
     GroundLevelTransitionSystem groundLevelTransitionSystem,
-    MapInitialisationSystem mapInitialisationSystem,
     LevelCompletionSystem levelCompletionSystem,
     LevelService levelService,
+    MapLoadingSystem mapLoadingSystem,
     ObstacleSystem obstacleSystem,
     PauseScreen pauseScreen,
     PhysicsSystem physicsSystem,
@@ -44,6 +45,7 @@ internal class BridgeTestScreen(
     ScreenManager screenManager,
     SpriteShadowDrawingSystem spriteShadowDrawingSystem,
     UpperLevelMapDrawingSystem upperLevelMapDrawingSystem,
+    UpperLevelMapInitialisationSystem upperLevelMapInitialisationSystem,
     UpperLevelSpriteDrawingSystem upperLevelSpriteDrawingSystem,
     UpperLevelTransitionSystem upperLevelTransitionSystem,
     VehicleControlSystem vehicleControlSystem,
@@ -75,7 +77,9 @@ internal class BridgeTestScreen(
             // Add the map initialisation system so that the map details are available
             // to the other systems. This system will also create the map boundaries in
             // the physics simulation.
-            .AddSystem(mapInitialisationSystem)
+            .AddSystem(mapLoadingSystem)
+            .AddSystem(groundLevelMapInitialisationSystem)
+            .AddSystem(upperLevelMapInitialisationSystem)
 
             // Add the player spawn system before the player input system so that the
             // player entity is created before we try to process input for it.

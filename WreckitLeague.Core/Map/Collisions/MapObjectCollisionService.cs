@@ -1,49 +1,18 @@
 ﻿using Microsoft.Xna.Framework;
-using MonoGame.Extended.ECS.Systems;
 using MonoGame.Extended.Tilemaps;
 using nkast.Aether.Physics2D.Dynamics;
 using System;
-using WreckitLeague.Core.Levels;
-using WreckitLeague.Core.Map.Collisions;
 using WreckitLeague.Core.Physics;
-using World = MonoGame.Extended.ECS.World;
+using WreckitLeague.Core.Shared;
 
-namespace WreckitLeague.Core.Map;
+namespace WreckitLeague.Core.Map.Collisions;
 
 /// <summary>
-/// ECS system that initialises the map for a screen: loads the tilemap and builds the physics boundary around 
-/// it. Note that this system is only intended to be used once per screen, and should be disposed of after use. It
-/// should not contain any draw or update logic, that should be handled by other systems.
+/// Creates static physics collision objects for supported tilemap objects.
 /// </summary>
-internal class MapInitialisationSystem(LevelService levelService, MapService mapService, PhysicsService physicsService) : ISystem
+/// <param name="physicsService">The physics service used to create and position collision objects.</param>
+internal class MapObjectCollisionService(PhysicsService physicsService) : IGameService
 {
-    /// <inheritdoc />
-    public void Dispose() { }
-
-    /// <summary>
-    /// Loads the map and creates static edge fixtures along all four sides so vehicles cannot leave the play area.
-    /// </summary>
-    public void Initialize(World world)
-    {
-        // Load the map from the current level's map file path.
-        mapService.LoadMap(levelService.CurrentLevelMapContentPath);
-
-        // Define the four boundary edges of the map.
-        AddMapEdges();
-
-        // Add collision objects on the ground level
-        AddPhysicsCollisionObjects(
-            mapService.GroundLevelCollisionObjects,
-            MapObjectCollisionCategory.GroundLevelObjectsCollisionCategory,
-            Category.All & ~MapObjectCollisionCategory.UpperLevelObjectsCollisionCategory);
-
-        // Add collision objects on the upper level
-        AddPhysicsCollisionObjects(
-            mapService.UpperLevelCollisionObjects,
-            MapObjectCollisionCategory.UpperLevelObjectsCollisionCategory,
-            Category.All & ~MapObjectCollisionCategory.GroundLevelObjectsCollisionCategory);
-    }
-
     /// <summary>
     /// Adds collision objects for the supported tilemap object types.
     /// </summary>
@@ -51,7 +20,7 @@ internal class MapInitialisationSystem(LevelService levelService, MapService map
     /// <param name="collisionCategory">The collision category assigned to each collision object.</param>
     /// <param name="collidesWith">The collision categories each collision object can collide with.</param>
     /// <exception cref="NotImplementedException">An object has a type that is not supported.</exception>
-    private void AddPhysicsCollisionObjects(TilemapObject[] objects, Category collisionCategory, Category collidesWith)
+    public void AddPhysicsCollisionObjects(TilemapObject[] objects, Category collisionCategory, Category collidesWith)
     {
         foreach (var collisionObject in objects)
         {
@@ -74,30 +43,6 @@ internal class MapInitialisationSystem(LevelService levelService, MapService map
                 default: throw new NotImplementedException();
             }
         }
-    }
-
-    /// <summary>
-    /// Creates one static edge fixture per side of the map, using the map's corner points converted to physics sim units.
-    /// </summary>
-    private void AddMapEdges()
-    {
-        // Define the four corners of the map in physics sim units.
-        var topLeft = Vector2.Zero;
-        var topRight = physicsService.ToSimUnits(mapService.TopRight);
-        var bottomLeft = physicsService.ToSimUnits(mapService.BottomLeft);
-        var bottomRight = physicsService.ToSimUnits(mapService.BottomRight);
-
-        // Top of the map.
-        physicsService.CreateEdgeWithFixture(topLeft, topRight);
-
-        // Left side of the map.
-        physicsService.CreateEdgeWithFixture(topLeft, bottomLeft);
-
-        // Right side of the map.
-        physicsService.CreateEdgeWithFixture(topRight, bottomRight);
-
-        // Bottom of the map.
-        physicsService.CreateEdgeWithFixture(bottomLeft, bottomRight);
     }
 
     /// <summary>

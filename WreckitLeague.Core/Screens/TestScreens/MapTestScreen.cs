@@ -21,8 +21,9 @@ internal class MapTestScreen(
     CustomRenderTarget customRenderTarget,
     GameMain game,
     GroundLevelMapDrawingSystem groundLevelMapDrawingSystem,
+    GroundLevelMapInitialisationSystem groundLevelMapInitialisationSystem,
     GroundLevelSpriteDrawingSystem groundLevelSpriteDrawingSystem,
-    MapInitialisationSystem mapInitialisationSystem,
+    MapLoadingSystem mapLoadingSystem,
     PhysicsSystem physicsSystem,
     PlayerInputSystem playerInputSystem,
     PlayerSpawnSystem playerSpawnSystem,
@@ -49,7 +50,8 @@ internal class MapTestScreen(
             // Add the map initialisation system so that the map details are available
             // to the other systems. This system will also create the map boundaries in
             // the physics simulation.
-            .AddSystem(mapInitialisationSystem)
+            .AddSystem(mapLoadingSystem)
+            .AddSystem(groundLevelMapInitialisationSystem)
 
             // Add the player spawn system before the player input system so that the
             // player entity is created before we try to process input for it.
