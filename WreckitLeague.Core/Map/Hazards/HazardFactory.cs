@@ -42,7 +42,7 @@ internal class HazardFactory(PhysicsService physicsService) : IFactory
             offset: Vector2.Zero);
 
         // Save the details in the fixtures tag for later use.
-        hazardFixture.Tag = new Hazard
+        hazardFixture.Tag = new HazardBodyTag
         {
             HazardType = hazardType
         };

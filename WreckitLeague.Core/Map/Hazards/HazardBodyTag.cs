@@ -1,6 +1,6 @@
 ﻿namespace WreckitLeague.Core.Map.Hazards;
 
-internal class Hazard
+internal class HazardBodyTag
 {
     public HazardType HazardType;    
 }

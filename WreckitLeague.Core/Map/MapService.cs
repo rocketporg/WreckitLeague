@@ -96,6 +96,16 @@ internal class MapService(
     public Vector2[] SpawnPositions => GetMapObjectPositionsFromLayerAsVector2("SpawnPositions");
 
     /// <summary>
+    /// Gets the sticky patch collision objects.
+    /// </summary>
+    public RectangleF[] StickyPatchCollisionObjects => GetMapObjectsFromLayerAsRectangleF("StickyPatchCollisionObjects");
+
+    /// <summary>
+    /// Gets the tilemap layer containing sticky patches.
+    /// </summary>
+    public TilemapTileLayer StickyPatchTileLayer => _map.Layers.GetLayer<TilemapTileLayer>("StickyPatches");
+
+    /// <summary>
     /// Top right corner of the map in pixels.
     /// </summary>
     public Vector2 TopRight => new(WidthInPixels, 0);

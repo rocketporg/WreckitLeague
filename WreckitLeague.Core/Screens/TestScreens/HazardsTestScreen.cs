@@ -8,7 +8,8 @@ using WreckitLeague.Core.Levels;
 using WreckitLeague.Core.Map;
 using WreckitLeague.Core.Map.Bridges;
 using WreckitLeague.Core.Map.GroundLevel;
-using WreckitLeague.Core.Map.Hazards;
+using WreckitLeague.Core.Map.Hazards.OilSpills;
+using WreckitLeague.Core.Map.Hazards.StickyPatches;
 using WreckitLeague.Core.Map.Obstacles;
 using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Map.UpperLevel;
@@ -25,7 +26,7 @@ namespace WreckitLeague.Core.Screens.TestScreens;
 /// <summary>
 /// A test screen for testing oil spills.
 /// </summary>
-internal class OilSpillTestScreen(
+internal class HazardsTestScreen(
     BridgeDrawingSystem bridgeDrawingSystem,
     CameraSystem cameraSystem,
     CustomRenderTarget customRenderTarget,
@@ -50,6 +51,8 @@ internal class OilSpillTestScreen(
     RepawnSystem repawnSystem,
     ScreenManager screenManager,
     SpriteShadowDrawingSystem spriteShadowDrawingSystem,
+    StickyPatchDrawingSystem stickyPatchDrawingSystem,
+    StickyPatchUpdateSystem stickyPatchUpdateSystem,
     UpperLevelMapDrawingSystem upperLevelMapDrawingSystem,
     UpperLevelMapInitialisationSystem upperLevelMapInitialisationSystem,
     UpperLevelSpriteDrawingSystem upperLevelSpriteDrawingSystem,
@@ -110,6 +113,7 @@ internal class OilSpillTestScreen(
             .AddSystem(obstacleSystem)
             .AddSystem(waterTrapUpdateSystem)
             .AddSystem(oilSpillUpdateSystem)
+            .AddSystem(stickyPatchUpdateSystem)
 
             // Add the respawn system which will handle respawning vehicles that
             // have 'died' or are otherwise in a state that requires respawning.
@@ -122,6 +126,7 @@ internal class OilSpillTestScreen(
             .AddSystem(rampDrawingSystem)
             .AddSystem(waterTrapDrawingSystem)
             .AddSystem(oilSpillDrawingSystem)
+            .AddSystem(stickyPatchDrawingSystem)
 
             // Add the ground level sprite drawing system last so that it draws on top of
             // everything else including the ground level map.

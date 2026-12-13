@@ -8,7 +8,8 @@ using System.Linq;
 using WreckitLeague.ContentReaders.Vehicles;
 using WreckitLeague.Core.Entities;
 using WreckitLeague.Core.Map.Collisions;
-using WreckitLeague.Core.Map.Hazards;
+using WreckitLeague.Core.Map.Hazards.OilSpills;
+using WreckitLeague.Core.Map.Hazards.StickyPatches;
 using WreckitLeague.Core.Map.Ramps;
 using WreckitLeague.Core.Map.Water;
 using WreckitLeague.Core.Physics;
@@ -119,6 +120,10 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
         // Attach the steering component, which allows the vehicle to turn and steer. Works
         // with the steering system to apply forces to the vehicle's rigid body.
         entity.Attach(new SteeringComponent());
+
+        // Attach the sticky patch collision component, which allows the vehicle to get
+        // stuck in sticky patches and experience reduced grip and slipping.
+        entity.Attach(new StickyPatchCollisionComponent());
 
         // Attach the transform component, which allows the vehicle to have a position, rotation
         // and scale in the game world. This is used to track position mainly, and for rendering

@@ -1,4 +1,4 @@
-﻿namespace WreckitLeague.Core.Map.Hazards;
+﻿namespace WreckitLeague.Core.Map.Hazards.OilSpills;
 
 internal class OilSpillCollisionComponent
 {
