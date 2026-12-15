@@ -22,6 +22,7 @@ using WreckitLeague.Core.Vehicles.Engine;
 using WreckitLeague.Core.Vehicles.Jumping;
 using WreckitLeague.Core.Vehicles.Reversing;
 using WreckitLeague.Core.Vehicles.Steering;
+using WreckitLeague.Core.Vehicles.TyreMarks;
 
 namespace WreckitLeague.Core.Vehicles;
 
@@ -30,7 +31,8 @@ namespace WreckitLeague.Core.Vehicles;
 /// </summary>
 /// <param name="contentManager">Provides access to vehicle configurations and sprite assets.</param>
 /// <param name="physicsService">Creates and manages the vehicle's physics body.</param>
-internal class VehicleFactory(ContentManager contentManager, PhysicsService physicsService) : IFactory
+/// <param name="tyreMarksService">Creates and manages the vehicle's tyre marks.</param>
+internal class VehicleFactory(ContentManager contentManager, PhysicsService physicsService, TyreMarksService tyreMarksService) : IFactory
 {
     /// <summary>
     /// Creates a configured vehicle entity at the specified position.
@@ -130,6 +132,9 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
         // the sprite and sprite shadow components.
         entity.Attach(new Transform2());
 
+        // Attach the tyre marks component, which allows the vehicle to leave tyre marks on the ground.
+        entity.Attach(new TyreMarksComponent());
+
         // Attach the water trap collision component, which allows the vehicle to detect when it
         // is colliding with a water trap. This is used to trigger the sinking behavior when the
         // vehicle enters a water trap area.
@@ -210,6 +215,12 @@ internal class VehicleFactory(ContentManager contentManager, PhysicsService phys
             EntityType = EntityType.Vehicle,
             ParentEntity = entity
         };
+
+        // Configure the tyre marks component.
+        var skidMarkComponent = entity.Get<TyreMarksComponent>();
+        skidMarkComponent.TyreScale = vehicleConfiguration.TyreScale;
+        skidMarkComponent.LeftTyre = tyreMarksService.CreateParticleEmitter("left", skidMarkComponent.TyreScale);
+        skidMarkComponent.RightTyre = tyreMarksService.CreateParticleEmitter("right", skidMarkComponent.TyreScale);
 
         return entity;
     }
