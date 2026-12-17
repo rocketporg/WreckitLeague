@@ -1,4 +1,5 @@
-﻿using WreckitLeague.Core.Shared;
+﻿using System;
+using WreckitLeague.Core.Shared;
 
 namespace WreckitLeague.Core.Levels;
 
@@ -23,7 +24,7 @@ internal class LevelService : IGameService
     /// Paths to the test level tile maps. Eventually this would be loaded 
     /// from a configuration file or database, but for now it's hard-coded.
     /// </summary>
-    private readonly string[] _levels =
+    private string[] _levels =
     [
         "Maps/Test/test-tilemap-1",
         "Maps/Test/test-tilemap-2",
@@ -48,5 +49,21 @@ internal class LevelService : IGameService
         // If we've done all the levels, start at level 1 again...
         if (CurrentLevel > _levels.Length)
             CurrentLevel = 1;
+    }
+
+    /// <summary>
+    /// Sets the custom levels and selects the current level.
+    /// </summary>
+    /// <param name="levels">The custom level names.</param>
+    /// <param name="currentLevel">The zero-based index of the level to set as current.</param>
+    /// <exception cref="ArgumentException">Thrown when levels is null or empty.</exception>
+    public void SetCustomLevels(string[] levels, int currentLevel)
+    {
+        if (levels == null || levels.Length == 0)
+            throw new ArgumentException("Custom levels cannot be null or empty.", nameof(levels));
+
+        _levels = levels;
+        CurrentLevel = currentLevel;
+        LevelCompleted = false;
     }
 }
